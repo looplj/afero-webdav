@@ -4,7 +4,7 @@ go 1.24.0
 
 require (
 	github.com/spf13/afero v1.15.0
-	github.com/stretchr/testify v1.8.1
+	github.com/stretchr/testify v1.11.1
 	github.com/studio-b12/gowebdav v0.12.0
 )
 
