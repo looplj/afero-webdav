@@ -50,7 +50,7 @@ jobs:
           curl -s -u admin:admin -o /dev/null -w "%{http_code}" http://localhost:6065/ || echo "Server check"
 
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@v9
         with:
           version: latest
           working-directory: ./
