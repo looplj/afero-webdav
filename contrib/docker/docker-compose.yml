@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  webdav:
+    image: hacdias/webdav:latest
+    ports:
+      - "6065:6065"
+    volumes:
+      - webdav-data:/data
+      - ./webdav-config.yml:/config.yml
+    command: ["--config", "/config.yml"]
+
+volumes:
+  webdav-data:

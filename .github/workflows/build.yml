@@ -1,0 +1,71 @@
+name: Build
+
+on:
+  release:
+    types: [published]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        go: [1.24.*]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: Install hacdias/webdav
+        run: go install github.com/hacdias/webdav/v5@latest
+
+      - name: Create WebDAV config
+        run: |
+          mkdir -p /tmp/webdav-data
+          cat > /tmp/webdav-config.yml << 'EOF'
+          address: 0.0.0.0
+          port: 6065
+          auth: true
+          prefix: /
+          directory: /tmp/webdav-data
+          permissions: CRUD
+          users:
+            - username: admin
+              password: admin
+          EOF
+
+      - name: Start WebDAV server
+        run: |
+          webdav --config /tmp/webdav-config.yml &
+          sleep 2
+          curl -s -u admin:admin -o /dev/null -w "%{http_code}" http://localhost:6065/ || echo "Server check"
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+          working-directory: ./
+          args: --timeout 10m --max-same-issues 50
+
+      - name: Test
+        env:
+          CGO_ENABLED: 1
+          WEBDAV_URL: http://localhost:6065
+          WEBDAV_USER: admin
+          WEBDAV_PASSWORD: admin
+        run: make run-test
+
+  status:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'All good'

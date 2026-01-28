@@ -1,0 +1,8 @@
+address: 0.0.0.0
+port: 6065
+auth: true
+directory: /data
+users:
+  - username: admin
+    password: admin
+    permissions: CRUD
